@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="13" fill="#2a2a2a"/>
+  <!-- One line: the leg of the K runs on into the N. -->
+  <path d="M10 14v20M19 14l-9 11M13.500 20.700L25 34V14l13 20V14" fill="none" stroke="#fff" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

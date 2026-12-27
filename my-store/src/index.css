@@ -1,0 +1,353 @@
+:root {
+  --paper: #ffffff;
+  --ink: #17283d;
+  --ink-soft: #5b6b7d;
+  --brand: #2a2a2a;
+  --tile: #e4eaee;
+  --shopee: #c8391a;
+  --gutter: clamp(12px, 3vw, 40px);
+
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+main {
+  flex: 1;
+  padding: 12px var(--gutter) 64px;
+}
+
+/* Header: the store name is the largest type on the page */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 20px var(--gutter) 12px;
+}
+
+.site-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--brand);
+  font-size: clamp(1.75rem, 5vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  word-spacing: 0.12em;
+}
+
+.site-header h1 img {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.site-header p {
+  color: var(--ink-soft);
+}
+
+/* Filters */
+.filters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(14px, 3vw, 40px);
+  padding: 8px var(--gutter);
+  background: var(--paper);
+}
+
+.filters button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.filters button:hover {
+  color: var(--ink);
+}
+
+.filters button[aria-pressed='true'] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px clamp(8px, 1.5vw, 20px);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-photo {
+  display: block;
+  background: var(--tile);
+}
+
+/* Stretch the photo link over the whole card; the shop buttons sit above it. */
+a.card-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.card-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.card-name {
+  padding: 10px 0;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.2em;
+}
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 8px;
+  padding-bottom: 10px;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.price-now {
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.price-was {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.price-off {
+  color: var(--shopee);
+  font-weight: 600;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.card-links {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shop-link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.shop-link-tiktok {
+  background: var(--ink);
+}
+
+.shop-link-shopee {
+  background: var(--shopee);
+}
+
+.shop-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Hover and press feedback */
+.card,
+.card-photo img,
+.card-name,
+.shop-link {
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.card,
+.card-photo img {
+  transition-property: transform;
+}
+
+.card-photo img {
+  transition-duration: 500ms;
+}
+
+.card-name {
+  transition-property: text-decoration-color;
+}
+
+.shop-link {
+  transition-property: transform, box-shadow;
+}
+
+a.card-photo {
+  overflow: hidden;
+}
+
+/* Only for real pointers, so the hover state does not stick after a tap. */
+@media (hover: hover) {
+  a.card-photo:hover img {
+    transform: scale(1.05);
+  }
+
+  a.card-photo:hover ~ .card-name {
+    text-decoration-color: currentColor;
+  }
+
+  .shop-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgb(23 40 61 / 0.25);
+  }
+}
+
+.card:has(a.card-photo:active) {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+
+.shop-link:active {
+  transform: scale(0.94);
+  box-shadow: none;
+  transition-duration: 80ms;
+}
+
+/* Without motion, keep the feedback but show it through brightness and color. */
+@media (prefers-reduced-motion: reduce) {
+  .card-photo img,
+  .shop-link {
+    transition-property: filter, box-shadow;
+    transition-duration: 200ms;
+  }
+
+  .card:has(a.card-photo:active),
+  a.card-photo:hover img,
+  .shop-link:hover,
+  .shop-link:active {
+    transform: none;
+  }
+
+  a.card-photo:hover img {
+    filter: brightness(1.08);
+  }
+
+  a.card-photo:active img,
+  .shop-link:active {
+    filter: brightness(0.8);
+  }
+}
+
+.shop-icon {
+  flex: none;
+}
+
+.empty {
+  padding: 48px 0;
+  color: var(--ink-soft);
+}
+
+.site-footer {
+  padding: 20px var(--gutter) 32px;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.site-footer p {
+  max-width: 60ch;
+}
