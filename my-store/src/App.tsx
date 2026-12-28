@@ -6,9 +6,9 @@ import {
   PLATFORM_LABELS,
   PLATFORMS,
   products,
-  type Category,
   type Platform,
 } from './data/products'
+import { readFilters, writeFilters, type Filters } from './filterUrl'
 
 const PLATFORM_OPTIONS: { value: Platform | 'all'; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
@@ -16,17 +16,17 @@ const PLATFORM_OPTIONS: { value: Platform | 'all'; label: string }[] = [
 ]
 
 function App() {
-  const [category, setCategory] = useState<Category | 'all'>('all')
-  const [platform, setPlatform] = useState<Platform | 'all'>('all')
+  const [filters, setFilters] = useState(readFilters)
+  const { platform, category } = filters
   const visible = products.filter(
     (product) =>
       (category === 'all' || product.category === category) &&
       (platform === 'all' || product.links[platform]),
   )
 
-  const showAll = () => {
-    setCategory('all')
-    setPlatform('all')
+  const applyFilters = (next: Filters) => {
+    setFilters(next)
+    writeFilters(next)
   }
 
   return (
@@ -44,9 +44,12 @@ function App() {
           label="Lọc theo sàn"
           options={PLATFORM_OPTIONS}
           selected={platform}
-          onSelect={setPlatform}
+          onSelect={(value) => applyFilters({ ...filters, platform: value })}
         />
-        <CategorySelect selected={category} onSelect={setCategory} />
+        <CategorySelect
+          selected={category}
+          onSelect={(value) => applyFilters({ ...filters, category: value })}
+        />
       </div>
 
       <main>
@@ -64,7 +67,7 @@ function App() {
         ) : (
           <div className="empty">
             <p>Chưa có món nào khớp với lựa chọn này.</p>
-            <button type="button" onClick={showAll}>
+            <button type="button" onClick={() => applyFilters({ platform: 'all', category: 'all' })}>
               Xem tất cả
             </button>
           </div>
@@ -74,7 +77,8 @@ function App() {
       <footer className="site-footer">
         <p>
           Trang có dùng link tiếp thị liên kết. Khi bạn mua qua link, K&amp;N Store có thể nhận hoa hồng,
-          giá bạn trả không đổi. Giá trên trang chỉ để tham khảo, giá đúng là giá trên sàn.
+          giá bạn trả không đổi. Giá có thể thay đổi tùy
+          thời điểm trên sàn thương mại lúc bạn ấn vào.
         </p>
       </footer>
     </>
