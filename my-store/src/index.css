@@ -3,6 +3,8 @@
   --ink: #17283d;
   --ink-soft: #5b6b7d;
   --brand: #2a2a2a;
+  --card-radius: 12px;
+  --field: #eff2f5;
   --tile: #e4eaee;
   --shopee: #c8391a;
   --gutter: clamp(12px, 3vw, 40px);
@@ -80,37 +82,78 @@ main {
   color: var(--ink-soft);
 }
 
-/* Filters */
+/* Filters: platform on the left, category dropdown on the right */
 .filters {
   position: sticky;
   top: 0;
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: 0 clamp(14px, 3vw, 40px);
-  padding: 8px var(--gutter);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding: 4px var(--gutter);
   background: var(--paper);
 }
 
-.filters button {
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 3vw, 36px);
+  font-size: clamp(0.9375rem, 2vw, 1.5rem);
+}
+
+.category-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* 16px text: iOS zooms the page when a smaller select gets focus. */
+.category-select select {
+  min-height: 44px;
+  padding: 0 28px 0 12px;
+  border: 0;
+  border-radius: 8px;
+  appearance: none;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.category-select select:hover {
+  background: var(--tile);
+}
+
+.category-select svg {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+}
+
+.filter-group button {
   min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--ink-soft);
   font: inherit;
-  font-size: clamp(1.125rem, 2vw, 1.5rem);
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.02em;
   cursor: pointer;
 }
 
-.filters button:hover {
+.filter-group button:hover {
   color: var(--ink);
 }
 
-.filters button[aria-pressed='true'] {
+.filter-group button[aria-pressed='true'] {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 0.08em;
@@ -121,7 +164,7 @@ main {
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px clamp(8px, 1.5vw, 20px);
+  gap: clamp(12px, 1.8vw, 24px);
   padding: 0;
   list-style: none;
 }
@@ -139,10 +182,15 @@ main {
 }
 
 .card {
+  container-type: inline-size;
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: var(--card-radius);
+  background: var(--paper);
+  box-shadow: 0 0 16px rgb(0 0 0 / 0.14);
 }
 
 /* Photo and arrows share one grid cell. This must stay unpositioned, because the
@@ -158,7 +206,13 @@ main {
 
 .card-photo {
   display: block;
+  /* 1px less than the card, to sit flush inside its border. */
+  border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;
   background: var(--tile);
+}
+
+a.card-photo:focus-visible {
+  outline-offset: -3px;
 }
 
 /* Stretch the photo link over the whole card; the shop buttons sit above it. */
@@ -166,11 +220,23 @@ a.card-photo::after {
   content: '';
   position: absolute;
   inset: 0;
+  border-radius: var(--card-radius);
 }
 
 .photo-track {
   display: flex;
   transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Sideways swipes change the photo; vertical ones still scroll the page. */
+[data-swipeable] .card-photo,
+[data-swipeable] .card-photo::after {
+  touch-action: pan-y;
+  user-select: none;
+}
+
+[data-swiping] .photo-track {
+  transition: none;
 }
 
 .photo-slide {
@@ -224,7 +290,7 @@ a.card-photo::after {
 }
 
 .card-name {
-  padding: 10px 0;
+  padding: 12px 10px 10px;
   font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.4;
@@ -240,7 +306,7 @@ a.card-photo::after {
   align-items: baseline;
   justify-content: center;
   gap: 0 8px;
-  padding-bottom: 10px;
+  padding: 0 10px 10px;
   color: var(--ink-soft);
   font-size: 0.875rem;
 }
@@ -255,6 +321,13 @@ a.card-photo::after {
   display: flex;
   gap: 8px;
   white-space: nowrap;
+}
+
+.price-note {
+  flex-basis: 100%;
+  color: var(--shopee);
+  font-weight: 600;
+  text-align: center;
 }
 
 .price-off {
@@ -273,11 +346,13 @@ a.card-photo::after {
 
 .card-links {
   margin-top: auto;
+  padding: 2px 10px 10px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
+/* Two buttons share one row, so their text is sized from the room left in the card:
+   34px of padding and gaps, and about 10.6em of icons and labels. */
 .shop-link {
   position: relative;
   z-index: 1;
@@ -285,15 +360,21 @@ a.card-photo::after {
   flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 0.3em;
   min-height: 44px;
-  padding: 0 4px;
-  border-radius: 4px;
+  padding: 0 2px;
+  border-radius: 6px;
   color: #ffffff;
-  font-size: 0.875rem;
+  font-size: clamp(0.625rem, calc((100cqi - 34px) / 10.6), 1rem);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* A button on its own has room for larger text and icon. */
+.shop-link:only-child {
+  gap: 0.4em;
+  font-size: clamp(1rem, 7.3cqi, 1.125rem);
 }
 
 .shop-link-tiktok {
@@ -355,7 +436,7 @@ a.card-photo::after {
   }
 }
 
-.card:has(a.card-photo:active) {
+.card:has(.card-media:not([data-swiping]) a.card-photo:active) {
   transform: scale(0.97);
   transition-duration: 80ms;
 }
@@ -378,7 +459,7 @@ a.card-photo::after {
     transition-duration: 200ms;
   }
 
-  .card:has(a.card-photo:active),
+  .card:has(.card-media:not([data-swiping]) a.card-photo:active),
   a.card-photo:hover img,
   .shop-link:hover,
   .shop-link:active {
@@ -397,11 +478,26 @@ a.card-photo::after {
 
 .shop-icon {
   flex: none;
+  width: 1.35em;
+  height: 1.35em;
 }
 
 .empty {
   padding: 48px 0;
   color: var(--ink-soft);
+}
+
+.empty button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
 .site-footer {

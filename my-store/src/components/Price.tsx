@@ -1,11 +1,12 @@
 interface Props {
   price: number
   originalPrice?: number
+  note?: string
 }
 
 const formatVnd = (value: number) => `${value.toLocaleString('vi-VN')}₫`
 
-export function Price({ price, originalPrice }: Props) {
+export function Price({ price, originalPrice, note }: Props) {
   const discounted = originalPrice !== undefined && originalPrice > price
 
   return (
@@ -20,6 +21,7 @@ export function Price({ price, originalPrice }: Props) {
           <span className="price-off">-{Math.round((1 - price / originalPrice) * 100)}%</span>
         </span>
       )}
+      {note && <span className="price-note">{note}</span>}
     </p>
   )
 }

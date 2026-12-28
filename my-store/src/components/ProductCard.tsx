@@ -46,7 +46,11 @@ export function ProductCard({ product, preferred = DEFAULT_PLATFORM, eager = fal
       />
       <h2 className="card-name">{name}</h2>
       {product.price !== undefined && (
-        <Price price={product.price} originalPrice={product.originalPrice} />
+        <Price
+          price={product.price}
+          originalPrice={product.originalPrice}
+          note={product.priceNote}
+        />
       )}
       {available.length > 0 && (
         <div className="card-links">

@@ -1,4 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+
+/** Movement in px before a press counts as a swipe instead of a click. */
+const SWIPE_START = 8
+/** Share of the photo width to swipe before it changes photo. */
+const SWIPE_COMMIT = 0.2
 
 interface Props {
   images: string[]
@@ -11,12 +16,72 @@ interface Props {
 export function PhotoCarousel({ images, name, eager, wrap }: Props) {
   const [index, setIndex] = useState(0)
   const count = images.length
+  // Arrows wrap around; swiping stops at the first and last photo.
   const move = (step: number) => setIndex((current) => (current + step + count) % count)
 
+  /** Current swipe distance in px, or null when not swiping. */
+  const [offset, setOffset] = useState<number | null>(null)
+  const startX = useRef<number | null>(null)
+  const swiped = useRef(false)
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    swiped.current = false
+    const onArrow = (event.target as Element).closest('button')
+    if (count < 2 || !event.isPrimary || event.button !== 0 || onArrow) return
+    startX.current = event.clientX
+  }
+
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (startX.current === null || !event.isPrimary) return
+    const distance = event.clientX - startX.current
+    if (!swiped.current) {
+      if (Math.abs(distance) < SWIPE_START) return
+      swiped.current = true
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
+    const pastEnd = distance > 0 ? index === 0 : index === count - 1
+    setOffset(pastEnd ? distance * 0.25 : distance)
+  }
+
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (startX.current === null || !event.isPrimary) return
+    const distance = event.clientX - startX.current
+    if (swiped.current && Math.abs(distance) > event.currentTarget.clientWidth * SWIPE_COMMIT) {
+      setIndex(Math.min(Math.max(index - Math.sign(distance), 0), count - 1))
+    }
+    cancelSwipe()
+  }
+
+  const cancelSwipe = () => {
+    startX.current = null
+    setOffset(null)
+  }
+
+  // Letting go after a swipe must not open the shop. Keyboard clicks have detail 0.
+  const onClickCapture = (event: MouseEvent) => {
+    if (!swiped.current || event.detail === 0) return
+    swiped.current = false
+    event.preventDefault()
+    event.stopPropagation()
+  }
+
   return (
-    <div className="card-media">
+    <div
+      className="card-media"
+      data-swipeable={count > 1 || undefined}
+      data-swiping={offset !== null || undefined}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={cancelSwipe}
+      onClickCapture={onClickCapture}
+      onDragStart={(event) => event.preventDefault()}
+    >
       {wrap(
-        <span className="photo-track" style={{ transform: `translateX(-${index * 100}%)` }}>
+        <span
+          className="photo-track"
+          style={{ transform: `translateX(calc(${index * -100}% + ${offset ?? 0}px))` }}
+        >
           {images.map((src, i) => (
             <span key={src} className="photo-slide" aria-hidden={i !== index}>
               <img
